@@ -28,11 +28,11 @@
 .rowbtn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
 button:disabled{opacity:.4;cursor:not-allowed}
 #resetProgress{position:fixed;right:14px;bottom:14px;z-index:20;width:72px;height:36px;border:1px solid #566171;border-radius:18px;background:#202936;color:#cbd4df;font-size:11px;font-weight:800;box-shadow:0 3px 12px #0009}
-.timerbox{margin:24px auto 12px;padding:18px;border:1px solid #3a4655;border-radius:12px;background:#111923;max-width:260px}.timerNum{font-size:56px;font-weight:900;font-variant-numeric:tabular-nums;color:#f0c987}
+.settingsPanel{margin:12px 16px;padding:16px;border:1px solid #3a4655;border-radius:8px;background:#111923}.settingsPanel label{display:block;color:#aeb8c6;font-size:12px;margin:12px 0 6px}.settingsPanel select{width:100%;padding:10px;background:#202936;color:#eee;border:1px solid #566171;border-radius:6px}.timerbox{margin:24px auto 12px;padding:18px;border:1px solid #3a4655;border-radius:12px;background:#111923;max-width:260px}.timerNum{font-size:56px;font-weight:900;font-variant-numeric:tabular-nums;color:#f0c987}
 </style>
 </head>
 <body><div id="app">
-<div class="top"><button class="back" id="back" style="display:none">‹</button><div><div class="brand">CALISTHENICS SKY</div><div style="font-size:10px;color:#7e8998;letter-spacing:2px">18 SKILL STAGES</div></div></div>
+<div class="top"><button class="back" id="back" style="display:none">‹</button><div><div class="brand">CALISTHENICS SKY</div><div id="topSub" style="font-size:10px;color:#7e8998;letter-spacing:2px">18 SKILL STAGES</div></div><div style="flex:1"></div><button class="secondary" id="settingsBtn">⚙ 설정</button></div><div id="settingsPanel" style="display:none"></div>
 <div id="screen"></div><button id="resetProgress">초기화</button>
 </div>
 <script>
@@ -46,62 +46,69 @@ var skills=[
 ['핸드스탠드 푸시업',5,'rep',1],['프론트레버',5,'sec',5],['스트래들 플란체',5,'sec',5],['90도 푸시업',6,'rep',1],
 ['한팔 핸드스탠드',6,'sec',5],['플란체',6,'sec',5]
 ];
-var cleared=0,page='map',selected=0,timer=null,remaining=0;
+var cleared=0,page='map',selected=0,timer=null,remaining=0,finished=false,lang='ko',soundOn=true,settingsOpen=false,audioCtx=null;
+try{lang=localStorage.getItem('skyLang')||'ko';soundOn=localStorage.getItem('skySound')!=='off';}catch(e){}
+var tr={ko:{settings:'설정',language:'언어',sound:'효과음',on:'켜기',off:'끄기',close:'닫기',reset:'초기화',prep:'시작 전 준비 시간',hold:'목표 유지 시간',prepare:'준비 시작',ready:'준비 중…',done:'스테이지 완료',cancel:'취소',wait:'유지 시간이 끝났습니다. 완료 버튼을 눌러야 다음 스테이지로 넘어갑니다.',login:'Google 로그인',loginNote:'Google 로그인은 Firebase 프로젝트 설정이 필요합니다.',loginSetup:'Firebase 설정 필요',map:'스테이지 맵',start:'도전 시작',road:''+T('road')+'',select:'스테이지 선택 · 난이도 1~6',difficulty:'난이도',target:'목표:',confirm:'진행 상황을 처음부터 다시 시작할까요?',clear:'스테이지 클리어',next:'다음 스테이지'},en:{settings:'Settings',language:'Language',sound:'Sound effects',on:'On',off:'Off',close:'Close',reset:'Reset',prep:'Preparation countdown',hold:'Hold timer',prepare:'Start preparation',ready:'Preparing…',done:'Complete stage',cancel:'Cancel',wait:'Hold time is over. Press Complete stage to proceed.',login:'Google Sign-In',loginNote:'Google Sign-In requires Firebase project configuration.',loginSetup:'Firebase setup required',map:'Stage map',start:'Start challenge',road:'Clear all 18 stages and reach the final skill.',select:'STAGE SELECT · DIFFICULTY 1–6',difficulty:'Difficulty',target:'Target:',confirm:'Reset all progress?',clear:'Stage clear',next:'Next stage'},ja:{settings:'設定',language:'言語',sound:'効果音',on:'オン',off:'オフ',close:'閉じる',reset:'リセット',prep:'開始前カウントダウン',hold:'キープ時間',prepare:'準備開始',ready:'準備中…',done:'ステージ完了',cancel:'キャンセル',wait:'時間終了。次へ進むにはステージ完了を押してください。',login:'Googleログイン',loginNote:'GoogleログインにはFirebase設定が必要です。',loginSetup:'Firebase設定が必要',map:'ステージマップ',start:'挑戦開始',road:'18のステージを突破しよう。',select:'ステージ選択 · 難易度 1～6',difficulty:'難易度',target:'目標:',confirm:'進行状況をリセットしますか？',clear:'ステージクリア',next:'次のステージ'}};
+var translatedSkills={en:['Push-up','Dips','L-sit','Pull-up','Tuck front lever','Advanced tuck front lever','V-sit','Muscle-up','Handstand','Tuck planche','Advanced tuck planche','Straddle front lever','Handstand push-up','Front lever','Straddle planche','90-degree push-up','One-arm handstand','Planche'],ja:['プッシュアップ','ディップス','Lシット','懸垂','タックフロントレバー','アドバンストタックフロントレバー','Vシット','マッスルアップ','倒立','タックプランシェ','アドバンストタックプランシェ','ストラドルフロントレバー','倒立腕立て伏せ','フロントレバー','ストラドルプランシェ','90度プッシュアップ','片手倒立','プランシェ']};
+function T(k){return tr[lang][k]||tr.ko[k]||k;}function skillTitle(i){return lang==='ko'?skills[i][0]:translatedSkills[lang][i];}
+function beep(freq){if(!soundOn)return;try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!audioCtx)audioCtx=new C();if(audioCtx.state==='suspended')audioCtx.resume();var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.frequency.value=freq;g.gain.setValueAtTime(.001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.1,audioCtx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.16);o.start();o.stop(audioCtx.currentTime+.18);}catch(e){}}
 try{cleared=Math.max(0,Math.min(18,Number(localStorage.getItem('skyCleared')||0)));}catch(e){}
 function pad(n){return String(n).padStart(2,'0');}
 function stars(n){return '★'.repeat(n)+'☆'.repeat(6-n);}
 function stop(){if(timer!==null){clearInterval(timer);timer=null;}}
 function show(p){stop();page=p;back.style.display=p==='map'?'none':'block';render();}
-function targetText(s){return s[2]==='sec'?s[3]+'초 유지 (시작 전 준비 카운트다운 5초)':'정확한 동작 '+s[3]+'회';}
+function targetText(s){return s[2]==='sec'?s[3]+(lang==='en'?' sec hold (5-sec prep)':lang==='ja'?'秒キープ（準備5秒）':'초 유지 (시작 전 준비 카운트다운 5초)'):(lang==='en'?'Complete ':'정확한 동작 ')+s[3]+(lang==='en'?' reps':'회');}
 back.onclick=function(){show('map');};
+document.getElementById('settingsBtn').onclick=function(){settingsOpen=!settingsOpen;renderSettings();};
+function renderSettings(){var p=document.getElementById('settingsPanel');p.style.display=settingsOpen?'block':'none';if(!settingsOpen)return;p.innerHTML='<div style="padding:14px"><b>'+T('settings')+'</b><label>'+T('language')+'</label><select id="langSelect"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select><label>'+T('sound')+'</label><button class="secondary" id="soundToggle" style="width:100%">'+(soundOn?T('on'):T('off'))+'</button><label>'+T('login')+'</label><button class="secondary" disabled style="width:100%">'+T('loginSetup')+'</button><div class="muted" style="margin-top:7px">'+T('loginNote')+'</div><button class="secondary" id="closeSettings" style="width:100%;margin-top:12px">'+T('close')+'</button></div>';var sel=document.getElementById('langSelect');sel.value=lang;sel.onchange=function(){lang=sel.value;try{localStorage.setItem('skyLang',lang);}catch(e){}render();renderSettings();};document.getElementById('soundToggle').onclick=function(){soundOn=!soundOn;try{localStorage.setItem('skySound',soundOn?'on':'off');}catch(e){}renderSettings();};document.getElementById('closeSettings').onclick=function(){settingsOpen=false;renderSettings();};}
 document.getElementById('resetProgress').onclick=function(){
- if(confirm('진행 상황을 처음부터 다시 시작할까요?')){stop();cleared=0;try{localStorage.removeItem('skyCleared');}catch(e){}show('map');}
+ if(confirm(T('confirm'))){stop();cleared=0;try{localStorage.removeItem('skyCleared');}catch(e){}show('map');}
 };
 function map(){
- var html='<div class="hero"><div class="eyebrow">SKILL ROAD · 01—18</div><h1>CALISTHENICS SKY</h1><div class="sub">18개의 스테이지를 돌파하고 최종 스킬에 도달하라.</div><div style="margin-top:18px;font-size:20px;font-weight:900">'+cleared+'<span class="muted"> / 18 STAGES CLEARED</span></div><div class="progress"><div style="width:'+(cleared/18*100)+'%"></div></div></div><div class="section"><div class="section-title">STAGE SELECT · 난이도 1~6</div><div class="path"><div class="pathline"></div><div id="stages"></div></div></div>';
+ var html='<div class="hero"><div class="eyebrow">SKILL ROAD · 01—18</div><h1>CALISTHENICS SKY</h1><div class="sub">18개의 스테이지를 돌파하고 최종 스킬에 도달하라.</div><div style="margin-top:18px;font-size:20px;font-weight:900">'+cleared+'<span class="muted"> / 18 STAGES CLEARED</span></div><div class="progress"><div style="width:'+(cleared/18*100)+'%"></div></div></div><div class="section"><div class="section-title">'+T('select')+'</div><div class="path"><div class="pathline"></div><div id="stages"></div></div></div>';
  screen.innerHTML=html;
  var list=document.getElementById('stages');
  skills.forEach(function(s,i){
   var unlocked=i<=cleared,done=i<cleared,stage=document.createElement('div');
   stage.className='stage';
   var b=document.createElement('button');
-  b.innerHTML='<div class="stageSide"><div class="stageMeta">STAGE '+pad(i+1)+' '+(done?'· CLEAR':unlocked?'· NEXT':'· LOCKED')+'</div><div class="stageName">'+s[0]+'</div><div class="stars">'+stars(s[1])+'</div></div><div class="node '+(done?'done':unlocked?'current':'locked')+'">'+(done?'✓':unlocked?i+1:'🔒')+'</div>';
+  b.innerHTML='<div class="stageSide"><div class="stageMeta">STAGE '+pad(i+1)+' '+(done?'· CLEAR':unlocked?'· NEXT':'· LOCKED')+'</div><div class="stageName">'+skillTitle(i)+'</div><div class="stars">'+stars(s[1])+'</div></div><div class="node '+(done?'done':unlocked?'current':'locked')+'">'+(done?'✓':unlocked?i+1:'🔒')+'</div>';
   b.disabled=!unlocked;b.onclick=function(){selected=i;show('detail');};
   stage.appendChild(b);list.appendChild(stage);
  });
 }
 function detail(){
  var s=skills[selected];
- screen.innerHTML='<div class="hero"><div class="eyebrow">STAGE '+pad(selected+1)+'</div><h1>'+s[0]+'</h1><div class="sub">CALISTHENICS SKILL</div><div class="detailStars">'+stars(s[1])+'</div><div class="sub">난이도 '+s[1]+' / 6</div><div class="notice">목표: '+targetText(s)+'</div></div><div class="section"><div class="section-title">STAGE INFORMATION</div><div class="notice">이 동작을 완료하면 다음 스테이지가 해금된다.</div><button class="action" id="start">도전 시작</button><button class="secondary" id="backMap" style="width:100%;margin-top:10px">스테이지 맵</button></div>';
+ screen.innerHTML='<div class="hero"><div class="eyebrow">STAGE '+pad(selected+1)+'</div><h1>'+skillTitle(selected)+'</h1><div class="sub">CALISTHENICS SKILL</div><div class="detailStars">'+stars(s[1])+'</div><div class="sub">'+T('difficulty')+' '+s[1]+' / 6</div><div class="notice">'+T('target')+' '+targetText(s)+'</div></div><div class="section"><div class="section-title">STAGE INFORMATION</div><div class="notice">이 동작을 완료하면 다음 스테이지가 해금된다.</div><button class="action" id="start">'+T('start')+'</button><button class="secondary" id="backMap" style="width:100%;margin-top:10px"'+T('map')+'</button></div>';
  document.getElementById('start').onclick=function(){show('exercise');};
  document.getElementById('backMap').onclick=function(){show('map');};
 }
 function exercise(){
- var s=skills[selected],timed=s[2]==='sec',phase='ready',remaining=0;
+ var s=skills[selected],timed=s[2]==='sec',phase='ready',remaining=0,finished=false;
  screen.innerHTML='<div class="center"><div class="eyebrow">STAGE '+pad(selected+1)+'</div><h1>'+s[0]+'</h1><div class="detailStars">'+stars(s[1])+'</div>'+
- (timed?'<div class="timerbox"><div class="muted" id="timerStatus">시작 전 준비 시간</div><div class="timerNum" id="timerNum">05</div><div class="muted" id="timerHint">준비 카운트다운 5초</div></div>':'<div class="big">'+s[3]+'회</div><div class="muted">정확한 동작으로 '+s[3]+'회 완료</div>')+
- '<div class="notice">'+(timed?'준비 카운트다운 5초가 끝나면 목표 유지 시간 5초가 시작된다.':'운동을 마친 뒤 완료 버튼을 눌러.')+'</div><button class="action" id="finish">'+(timed?'준비 시작':'스테이지 완료')+'</button><button class="secondary" id="cancel" style="width:100%;margin-top:10px">돌아가기</button></div>';
+ (timed?'<div class="timerbox"><div class="muted" id="timerStatus">'+T('prep')+'</div><div class="timerNum" id="timerNum">05</div><div class="muted" id="timerHint">'+T('prepare')+'</div></div>':'<div class="big">'+s[3]+'회</div><div class="muted">정확한 동작으로 '+s[3]+'회 완료</div>')+
+ '<div class="notice">'+(timed?T('wait'):'')+'</div><button class="action" id="finish">'+(timed?T('prepare'):T('done'))+'</button><button class="secondary" id="cancel" style="width:100%;margin-top:10px">'+T('cancel')+'</button></div>';
  document.getElementById('finish').onclick=function(){
   if(!timed){clearStage();return;}
-  if(timer!==null)return;
+  if(timer!==null||finished)return;
   remaining=5;phase='ready';
   var num=document.getElementById('timerNum'),status=document.getElementById('timerStatus'),hint=document.getElementById('timerHint'),button=document.getElementById('finish');
-  button.disabled=true;button.textContent='준비 중…';status.textContent='시작 전 준비 시간';hint.textContent='자세를 준비하세요';
+  button.disabled=true;button.textContent=T('ready');status.textContent=T('prep');hint.textContent=T('prepare');beep(660);
   num.textContent=pad(remaining);
   timer=setInterval(function(){
    remaining--;
    if(remaining<=0){
     if(phase==='ready'){
-     phase='hold';remaining=s[3];status.textContent='목표 유지 시간';hint.textContent=s[3]+'초 동안 자세를 유지하세요';num.textContent=pad(remaining);
+     phase='hold';remaining=s[3];status.textContent=T('hold');hint.textContent=s[3]+(lang==='en'?' seconds: hold':lang==='ja'?'秒間キープ':'초 동안 자세를 유지하세요');num.textContent=pad(remaining);beep(880);
     }else{
-     num.textContent='00';stop();clearStage();return;
+     num.textContent='00';stop();finished=true;button.disabled=false;button.textContent=T('done');status.textContent=T('hold');hint.textContent=T('wait');beep(880);return;
     }
    }else{
     num.textContent=pad(remaining);
    }
   },1000);
  };
- document.getElementById('cancel').onclick=function(){show('detail');};
+ document.getElementById('finish').onclick=function(){if(timed&&finished)clearStage();};\n document.getElementById('cancel').onclick=function(){stop();show('detail');};
 }
 function clearStage(){
  cleared=Math.max(cleared,selected+1);
@@ -114,7 +121,7 @@ function result(){
  document.getElementById('continue').onclick=function(){if(!last){selected=Math.min(17,selected+1);show('detail');}else show('map');};
  document.getElementById('mapBtn').onclick=function(){show('map');};
 }
-function render(){if(page==='map')map();else if(page==='detail')detail();else if(page==='exercise')exercise();else if(page==='result')result();}
+function render(){if(page==='map')map();else if(page==='detail')detail();else if(page==='exercise')exercise();else if(page==='result')result();document.getElementById('resetProgress').textContent=T('reset');document.getElementById('settingsBtn').textContent='⚙ '+T('settings');if(settingsOpen)renderSettings();}
 render();
 })();
 </script>
