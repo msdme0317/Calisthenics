@@ -27,11 +27,59 @@
 .detailStars{font-size:20px;margin:12px 0}.notice{margin-top:13px;padding:12px;border:1px solid #3a4655;border-radius:7px;background:#111923;color:#aeb8c6;font-size:12px;line-height:1.6}
 .rowbtn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
 button:disabled{opacity:.4;cursor:not-allowed}
+#resetProgress{position:fixed;right:14px;bottom:14px;z-index:20;width:72px;height:36px;border:1px solid #566171;border-radius:18px;background:#202936;color:#cbd4df;font-size:11px;font-weight:800;box-shadow:0 3px 12px #0009}
+.timerbox{margin:24px auto 12px;padding:18px;border:1px solid #3a4655;border-radius:12px;background:#111923;max-width:260px}.timerNum{font-size:56px;font-weight:900;font-variant-numeric:tabular-nums;color:#f0c987}.targetline{font-size:12px;color:#aeb8c6;line-height:1.7}
 </style>
 </head>
 <body><div id="app">
 <div class="top"><button class="back" id="back" style="display:none">‹</button><div><div class="brand">CALISTHENICS SKY</div><div style="font-size:10px;color:#7e8998;letter-spacing:2px">18 SKILL STAGES</div></div></div>
-<div id="screen"></div>
+<div id="screen"></div><button id="resetProgress">초기화</button>
+</div>
+<script>
+(()=>{
+const screen=document.getElementById('screen'),back=document.getElementById('back');
+const skills=[
+['푸시업',1,'rep',1],['딥스',2,'rep',1],['L싯',2,'sec',5],['풀업',2,'rep',1],
+['턱 프론트레버',3,'sec',5],['어드밴스드 턱 프론트레버',4,'sec',5],['V싯',4,'sec',5],['머슬업',4,'rep',1],
+['핸드스탠드',4,'sec',5],['턱 플란체',4,'sec',5],['어드밴스드 턱 플란체',4,'sec',5],['스트래들 프론트레버',4,'sec',5],
+['핸드스탠드 푸시업',5,'rep',1],['프론트레버',5,'sec',5],['스트래들 플란체',5,'sec',5],['90도 푸시업',6,'rep',1],
+['한팔 핸드스탠드',6,'sec',5],['플란체',6,'sec',5]
+];doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calisthenics Sky</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090b10;color:#eee;font-family:system-ui,sans-serif}
+#app{max-width:760px;margin:auto;min-height:100vh;background:#090b10}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #343943;background:#10141c}
+.back{font-size:25px;background:none;border:0;color:#ddd;padding:0 8px}.brand{font-size:12px;letter-spacing:3px;color:#aab1bd}
+.hero{padding:27px 20px 20px;background:linear-gradient(145deg,#202936,#0b0e14 70%);border-bottom:1px solid #343943}
+.eyebrow{font-size:10px;letter-spacing:3px;color:#a6afbd}h1{font-size:27px;font-weight:900;letter-spacing:1px;margin:8px 0}.sub,.muted{font-size:12px;color:#9ca5b2}
+.section{padding:18px 16px}.section-title{font-size:12px;letter-spacing:2px;color:#9ba6b5;margin-bottom:12px}
+.action{width:100%;padding:14px;background:#c4a16b;color:#17120d;font-weight:900;letter-spacing:1px;border:0;border-radius:6px;margin-top:14px}
+.secondary{background:#252c37;color:#eee;border:1px solid #414a58;border-radius:6px;padding:11px 14px}
+.center{text-align:center;padding:38px 18px}.big{font-size:46px;font-weight:900;margin:18px 0}
+.progress{height:5px;background:#303743;border-radius:8px;overflow:hidden;margin:15px 0}.progress>div{height:100%;background:#c4a16b}
+.path{position:relative;padding:12px 4px 18px;overflow:hidden}.pathline{position:absolute;top:30px;bottom:35px;left:50%;width:4px;transform:translateX(-50%);background:linear-gradient(#5b9fc4,#8065a9,#c4a16b);opacity:.55;border-radius:10px}
+.stage{position:relative;display:flex;align-items:center;min-height:91px;margin:5px 0;z-index:1}.stage:nth-child(even){flex-direction:row-reverse}
+.stageSide{width:calc(50% - 31px);display:flex;flex-direction:column;gap:5px}
+.stage:nth-child(even) .stageSide{align-items:flex-start;text-align:left}.stage:nth-child(odd) .stageSide{align-items:flex-end;text-align:right}
+.node{width:54px;height:54px;flex:none;border:2px solid #718093;background:linear-gradient(145deg,#303b4c,#101722);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;box-shadow:0 0 15px #26384a;z-index:2;color:#dce8f6}
+.node.done{border-color:#c4a16b;background:linear-gradient(145deg,#80633c,#302313);color:#ffe2a8}.node.locked{opacity:.38;filter:grayscale(1)}.node.current{border-color:#8dc9ef;box-shadow:0 0 20px #397eae;background:linear-gradient(145deg,#3b6e91,#172638)}
+.stageName{font-size:14px;font-weight:800;line-height:1.3}.stars,.detailStars{color:#d5ad6e;letter-spacing:2px}.stars{font-size:12px}.stageMeta{font-size:9px;color:#8592a2;letter-spacing:1px}
+.stage button{border:0;background:none;color:inherit;padding:0;display:flex;align-items:center;gap:12px;width:100%}.stage:nth-child(even) button{flex-direction:row-reverse}
+.detailStars{font-size:20px;margin:12px 0}.notice{margin-top:13px;padding:12px;border:1px solid #3a4655;border-radius:7px;background:#111923;color:#aeb8c6;font-size:12px;line-height:1.6}
+.rowbtn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+button:disabled{opacity:.4;cursor:not-allowed}
+#resetProgress{position:fixed;right:14px;bottom:14px;z-index:20;width:72px;height:36px;border:1px solid #566171;border-radius:18px;background:#202936;color:#cbd4df;font-size:11px;font-weight:800;box-shadow:0 3px 12px #0009}
+.timerbox{margin:24px auto 12px;padding:18px;border:1px solid #3a4655;border-radius:12px;background:#111923;max-width:260px}.timerNum{font-size:56px;font-weight:900;font-variant-numeric:tabular-nums;color:#f0c987}.targetline{font-size:12px;color:#aeb8c6;line-height:1.7}
+</style>
+</head>
+<body><div id="app">
+<div class="top"><button class="back" id="back" style="display:none">‹</button><div><div class="brand">CALISTHENICS SKY</div><div style="font-size:10px;color:#7e8998;letter-spacing:2px">18 SKILL STAGES</div></div></div>
+<div id="screen"></div><button id="resetProgress">초기화</button>
 </div>
 <script>
 (()=>{
@@ -39,20 +87,32 @@ const screen=document.getElementById('screen'),back=document.getElementById('bac
 const skills=[
 ['푸시업',1],['딥스',2],['L싯',2],['풀업',2],['턱 프론트레버',3],['어드밴스드 턱 프론트레버',4],['V싯',4],['머슬업',4],['핸드스탠드',4],['턱 플란체',4],['어드밴스드 턱 플란체',4],['스트래들 프론트레버',4],['핸드스탠드 푸시업',5],['프론트레버',5],['스트래들 플란체',5],['90도 푸시업',6],['한팔 핸드스탠드',6],['플란체',6]
 ];
-let cleared=0,page='map',selected=0,timer=null;
+let cleared=Math.max(0,Math.min(18,Number(localStorage.getItem('skyCleared')||0))),page='map',selected=0,timer=null,remaining=0;
 const $=s=>screen.querySelector(s),pad=n=>String(n).padStart(2,'0');
 function stop(){if(timer)clearInterval(timer);timer=null}
 function show(p){stop();page=p;render()}
 function stars(n){return '★'.repeat(n)+'☆'.repeat(6-n)}
 back.onclick=()=>show('map');
+document.getElementById('resetProgress').onclick=()=>{if(confirm('진행 상황을 처음부터 다시 시작할까요?')){stop();cleared=0;localStorage.removeItem('skyCleared');show('map')}};
+function targetText(s){return s[2]==='sec'?s[3]+'초 유지 (추가 카운트 5초 포함 · 총 '+(s[3]+5)+'초)':'정확한 동작 '+s[3]+'회';}
 function map(){
 screen.innerHTML=`<div class="hero"><div class="eyebrow">SKILL ROAD · 01—18</div><h1>CALISTHENICS SKY</h1><div class="sub">18개의 스테이지를 돌파하고 최종 스킬에 도달하라.</div><div style="margin-top:18px;font-size:20px;font-weight:900">${cleared}<span class="muted"> / 18 STAGES CLEARED</span></div><div class="progress"><div style="width:${cleared/18*100}%"></div></div></div><div class="section"><div class="section-title">STAGE SELECT · 난이도 1~6</div><div class="path"><div class="pathline"></div><div id="stages"></div></div></div>`;
 let list=$('#stages');skills.forEach((s,i)=>{let unlocked=i<=cleared,done=i<cleared,stage=document.createElement('div');stage.className='stage';let b=document.createElement('button');b.innerHTML=`<div class="stageSide"><div class="stageMeta">STAGE ${pad(i+1)} ${done?'· CLEAR':unlocked?'· NEXT':'· LOCKED'}</div><div class="stageName">${s[0]}</div><div class="stars">${stars(s[1])}</div></div><div class="node ${done?'done':unlocked?'current':'locked'}">${done?'✓':unlocked?i+1:'🔒'}</div>`;b.disabled=!unlocked;b.onclick=()=>{selected=i;show('detail')};stage.append(b);list.append(stage)})
 }
-function detail(){let s=skills[selected];screen.innerHTML=`<div class="hero"><div class="eyebrow">STAGE ${pad(selected+1)}</div><h1>${s[0]}</h1><div class="sub">CALISTHENICS SKILL</div><div class="detailStars">${stars(s[1])}</div><div class="sub">난이도 ${s[1]} / 6</div></div><div class="section"><div class="section-title">STAGE INFORMATION</div><div class="notice">이 동작을 완료하면 다음 스테이지가 해금된다.</div><button class="action" id="start">도전 시작</button><button class="secondary" id="backMap" style="width:100%;margin-top:10px">스테이지 맵</button></div>`;$('#start').onclick=()=>show('exercise');$('#backMap').onclick=()=>show('map')}
-function exercise(){screen.innerHTML=`<div class="center"><div class="eyebrow">STAGE ${pad(selected+1)}</div><h1>${skills[selected][0]}</h1><div class="detailStars">${stars(skills[selected][1])}</div><div class="big">STAGE ${pad(selected+1)}</div><div class="muted">현재 스테이지 · ${skills[selected][0]}</div><div class="muted" style="margin-top:15px">운동을 마친 뒤 완료 버튼을 눌러.</div><button class="action" id="finish">스테이지 완료</button><button class="secondary" id="cancel" style="width:100%;margin-top:10px">돌아가기</button></div>`;$('#finish').onclick=()=>{cleared=Math.max(cleared,selected+1);show('result')};$('#cancel').onclick=()=>show('detail')}
-function result(){screen.innerHTML=`<div class="center"><div class="eyebrow">STAGE CLEAR</div><h1>스테이지 클리어!</h1><div class="big">★</div><div class="muted">${skills[selected][0]} 완료</div><div class="notice">${cleared===18?'모든 스테이지를 정복했다!':'다음 스테이지가 해금되었다.'}</div><button class="action" id="next">다음으로</button></div>`;$('#next').onclick=()=>show('map')}
-function render(){back.style.display=page==='map'?'none':'block';({map,detail,exercise,result}[page])()}
-render();
-})();
-</script></body></html>
+function detail(){let s=skills[selected];screen.innerHTML=`<div class="hero"><div class="eyebrow">STAGE ${pad(selected+1)}</div><h1>${s[0]}</h1><div class="sub">CALISTHENICS SKILL</div><div class="detailStars">${stars(s[1])}</div><div class="sub">난이도 ${s[1]} / 6</div><div class="notice">목표: ${targetText(s)}</div></div><div class="section"><div class="section-title">STAGE INFORMATION</div><div class="notice">이 동작을 완료하면 다음 스테이지가 해금된다.</div><button class="action" id="start">도전 시작</button><button class="secondary" id="backMap" style="width:100%;margin-top:10px">스테이지 맵</button></div>`;$('#start').onclick=()=>show('exercise');$('#backMap').onclick=()=>show('map')}
+function exercise(){
+ const s=skills[selected],timed=s[2]==='sec',total=timed?s[3]+5:0;
+ screen.innerHTML=`<div class="center"><div class="eyebrow">STAGE ${pad(selected+1)}</div><h1>${s[0]}</h1><div class="detailStars">${stars(s[1])}</div>
+ ${timed?`<div class="timerbox"><div class="muted">목표 ${s[3]}초 + 추가 카운트 5초</div><div class="timerNum" id="timerNum">${total}</div><div class="muted" id="timerStatus">총 ${total}초 유지</div></div>`:`<div class="big">${s[3]}회</div><div class="muted">정확한 동작으로 ${s[3]}회 완료</div>`}
+ <div class="notice">${timed?'타이머가 0초가 되면 자동으로 완료된다.':'운동을 마친 뒤 완료 버튼을 눌러.'}</div>
+ <button class="action" id="finish">${timed?'타이머 시작':'스테이지 완료'}</button><button class="secondary" id="cancel" style="width:100%;margin-top:10px">돌아가기</button></div>`;
+ $('#finish').onclick=()=>{
+   if(!timed){clearStage();return}
+   if(timer)return;
+   remaining=total;$('#finish').disabled=true;$('#finish').textContent='진행 중…';$('#timerStatus').textContent='유지 시간 카운트 중';
+   $('#timerNum').textContent=remaining;
+   timer=setInterval(()=>{remaining--;$('#timerNum').textContent=remaining;if(remaining<=0){stop();clearStage()}},1000);
+ };
+ $('#cancel').onclick=()=>show('detail');
+}
+function clearStage(){cleared=Math.max(cleared,selected+1);localStorage.setItem('skyCleared',String(cleared));show('result')}>
