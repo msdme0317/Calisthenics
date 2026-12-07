@@ -2,8 +2,8 @@
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:label="CALISTHENICS SKY"
-        android:icon="@drawable/ic_launcher"
-        android:roundIcon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:hardwareAccelerated="true">
         <activity
             android:name=".MainActivity"
