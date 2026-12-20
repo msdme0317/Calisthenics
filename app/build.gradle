@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'com.calisthenics.sky'
+    namespace 'com.extremethenics.app'
     compileSdk 35
 
     defaultConfig {
