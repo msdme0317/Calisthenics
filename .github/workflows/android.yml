@@ -34,6 +34,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Install app launcher icon
+        run: |
+          mkdir -p app/src/main/res/mipmap-mdpi
+          base64 -d app/src/main/assets/extreme_icon.png.base64 > app/src/main/res/mipmap-mdpi/ic_launcher.png
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload APK
