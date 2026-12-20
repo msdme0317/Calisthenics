@@ -1,4 +1,4 @@
-package com.calisthenics.sky;
+package com.extremethenics.app;
 
 import android.app.Activity;
 import android.os.Bundle;
