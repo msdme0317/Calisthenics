@@ -59,11 +59,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 'use strict';
 var screen=document.getElementById('screen'),back=document.getElementById('back'),settingsBtn=document.getElementById('settingsBtn');
 var skills=[
-['푸시업','Push-up','腕立て伏せ',1,'rep',1],['딥스','Dips','ディップス',2,'rep',1],['L싯','L-sit','Lシット',2,'sec',5],['풀업','Pull-up','懸垂',2,'rep',1],
-['턱 프론트레버','Tuck front lever','タック・フロントレバー',3,'sec',5],['어드밴스드 턱 프론트레버','Advanced tuck front lever','アドバンスト・タック・フロントレバー',4,'sec',5],['V싯','V-sit','Vシット',4,'sec',5],['머슬업','Muscle-up','マッスルアップ',4,'rep',1],
-['핸드스탠드','Handstand','倒立',4,'sec',5],['턱 플란체','Tuck planche','タックプランシェ',4,'sec',5],['어드밴스드 턱 플란체','Advanced tuck planche','アドバンスト・タックプランシェ',4,'sec',5],['스트래들 프론트레버','Straddle front lever','ストラドル・フロントレバー',4,'sec',5],
-['핸드스탠드 푸시업','Handstand push-up','倒立腕立て伏せ',5,'rep',1],['프론트레버','Front lever','フロントレバー',5,'sec',5],['스트래들 플란체','Straddle planche','ストラドルプランシェ',5,'sec',5],['90도 푸시업','90-degree push-up','90度プッシュアップ',6,'rep',1],
-['한팔 핸드스탠드','One-arm handstand','片手倒立',6,'sec',5],['플란체','Planche','プランシェ',6,'sec',5]
+['푸시업','Push-up','腕立て伏せ',1,'rep',1],['딥스','Dips','ディップス',2,'rep',1],['L싯','L-sit','Lシット',2,'sec',3],['풀업','Pull-up','懸垂',2,'rep',1],
+['턱 프론트레버','Tuck front lever','タック・フロントレバー',3,'sec',3],['어드밴스드 턱 프론트레버','Advanced tuck front lever','アドバンスト・タック・フロントレバー',4,'sec',3],['V싯','V-sit','Vシット',4,'sec',3],['머슬업','Muscle-up','マッスルアップ',4,'rep',1],
+['핸드스탠드','Handstand','倒立',4,'sec',3],['턱 플란체','Tuck planche','タックプランシェ',4,'sec',3],['어드밴스드 턱 플란체','Advanced tuck planche','アドバンスト・タックプランシェ',4,'sec',3],['스트래들 프론트레버','Straddle front lever','ストラドル・フロントレバー',4,'sec',3],
+['핸드스탠드 푸시업','Handstand push-up','倒立腕立て伏せ',5,'rep',1],['프론트레버','Front lever','フロントレバー',5,'sec',3],['스트래들 플란체','Straddle planche','ストラドルプランシェ',5,'sec',3],['90도 푸시업','90-degree push-up','90度プッシュアップ',6,'rep',1],
+['한팔 핸드스탠드','One-arm handstand','片手倒立',6,'sec',3],['플란체','Planche','プランシェ',6,'sec',3]
 ];
 var words={
 ko:{stages:'18개 스킬 스테이지',road:'18개의 스테이지를 돌파하고 최종 스킬에 도달하라.',cleared:'스테이지 완료',select:'스테이지 선택',clear:'클리어',next:'다음',locked:'잠김',difficulty:'난이도',info:'이 동작을 완료하면 다음 스테이지가 해금된다.',challenge:'도전 시작',map:'스테이지 맵',target:'목표',prep:'시작 전 준비 시간',hold:'목표 유지 시간',prepare:'준비 카운트다운 5초',ready:'자세를 준비하세요',maintain:'초 동안 자세를 유지하세요',done:'스테이지 완료',cancel:'취소',back:'돌아가기',manual:'목표 시간이 끝났습니다. 직접 완료를 눌러야 다음 단계로 이동합니다.',reps:'정확한 동작',repDone:'개 완료 후 스테이지 완료를 누르세요.',clearTitle:'스테이지 클리어',all:'모든 스테이지를 정복했다.',unlocked:'다음 스테이지가 해금되었다.',continue:'다음 스테이지',settings:'설정',language:'언어',sound:'효과음',on:'켜기',off:'끄기',close:'닫기',loginTitle:'CALISTHENICS SKY 시작',reset:'초기화',resetAsk:'진행 상황을 처음부터 다시 시작할까요?',stage:'스테이지',holdTarget:'초 유지',prepareNote:'준비 카운트다운 5초가 끝나면 목표 유지 시간이 시작됩니다.'},
