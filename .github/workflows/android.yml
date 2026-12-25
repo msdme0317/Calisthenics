@@ -2,7 +2,7 @@ name: Android APK Build
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "calisthenics-sky-hold-3s" ]
   workflow_dispatch:
 
 permissions:
